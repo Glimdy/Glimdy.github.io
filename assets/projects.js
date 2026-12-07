@@ -128,8 +128,8 @@ window.PROJECTS = [
     oneLiner: "A music and video player, for Windows and the browser, that remembers exactly where you left off in every file.",
     live: "https://glimdy.github.io/Playus/",
     stack: ["Electron", "JavaScript", "HTML", "CSS", "localStorage"],
-    image: "assets/img/pu-video-dark.webp",
-    imageAlt: "Playus playing a video from a five-item playlist, with resume points shown under the tracks already started",
+    image: "assets/img/pu-player-dark.webp",
+    imageAlt: "Playus playing a track with its generated cover art, a marker on the seek bar where it resumed, and resume points in the playlist",
     facts: [["Formats", "13 audio and video"], ["Saves", "Every few seconds"], ["Controls", "Keyboard-first"], ["Runs on", "Windows and the web"]],
     sections: [
       ["What it does", [
