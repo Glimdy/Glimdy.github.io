@@ -118,16 +118,37 @@
   @media (max-width: 759px) { .card.full .card-media { aspect-ratio: 16 / 10; } }
   .card-media > img { width: 100%; height: 100%; object-fit: cover; object-position: top left; transition: transform 1.2s var(--ease); }
   .card:hover .card-media > img { transform: scale(1.03); }
-  /* Real screenshots: a small app window on a tinted backdrop, turned slightly in 3D, straightening on hover */
-  .card-media.shot { background: color-mix(in srgb, var(--c) 13%, var(--bg-2)); perspective: 1400px; }
-  .card-win { position: absolute; left: 8%; top: 11%; width: 108%; border-radius: 10px; overflow: hidden; background: var(--surface); border: 1px solid var(--line-2);
-    box-shadow: 0 40px 70px -36px rgba(0, 0, 0, .55); transform: rotateY(-9deg) rotateX(5deg); transform-origin: 0 50%; transition: transform .9s var(--ease); }
-  .card:hover .card-win { transform: rotateY(-3deg) rotateX(2deg) translateY(-6px); }
-  .card-bar { height: 22px; display: flex; align-items: center; gap: 5px; padding: 0 10px; border-bottom: 1px solid var(--line); }
+  /* Real screenshots, each shown its own way */
+  .card-media.show { background: color-mix(in srgb, var(--c) 13%, var(--bg-2)); }
+  .card-bar { height: 22px; display: flex; align-items: center; gap: 5px; padding: 0 10px; border-bottom: 1px solid var(--line); background: var(--surface); }
   .card-bar i { width: 6px; height: 6px; border-radius: 50%; background: var(--line-2); }
   .card-bar span { margin-left: 8px; font: 500 .6rem/1 var(--font-m); color: var(--muted); white-space: nowrap; }
-  .card-win img { display: block; width: 100%; height: auto; }
-  @media (prefers-reduced-motion: reduce) { .card-win, .card:hover .card-win { transition: none; } }
+  .show img { display: block; }
+  /* Gradus: the map fills the card, the dashboard floats over it */
+  .show-gradus .map { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 72% 55%; transform: scale(1.7); transform-origin: 72% 55%; filter: brightness(.62) saturate(.9); transition: transform 1.4s var(--ease); }
+  .card:hover .show-gradus .map { transform: scale(1.78); }
+  .float-win { position: absolute; right: -8%; bottom: -18%; width: 74%; border-radius: 10px; overflow: hidden; border: 1px solid var(--line-2); background: var(--surface);
+    box-shadow: 0 50px 90px -30px rgba(0, 0, 0, .75); transition: transform .9s var(--ease); }
+  .float-win img { width: 100%; height: auto; }
+  .card:hover .float-win { transform: translateY(-8px); }
+  /* FileForge: two phones, dark in front of light */
+  .phone-shot { position: absolute; width: 44%; aspect-ratio: 390 / 844; border-radius: 13% / 6%; overflow: hidden; border: 5px solid #0b0c0e; background: #0b0c0e;
+    box-shadow: 0 40px 70px -30px rgba(0, 0, 0, .7), 0 0 0 1px var(--line-2); transition: transform .9s var(--ease); }
+  .phone-shot img { width: 100%; height: 100%; object-fit: cover; object-position: top; border-radius: 10% / 4.6%; }
+  .phone-shot.back { left: 46%; top: 6%; }
+  .phone-shot.front { left: 12%; top: 13%; }
+  .card:hover .phone-shot.back { transform: translateX(6%); }
+  .card:hover .phone-shot.front { transform: translateY(-3%); }
+  /* Playus: a flat window, its cover lifted out of the screen */
+  .show-player { container-type: inline-size; }
+  .flat-win { position: absolute; left: 6%; top: 9%; width: 100%; border-radius: 10px 0 0 0; overflow: hidden; border: 1px solid var(--line-2); background: var(--surface); box-shadow: 0 40px 80px -40px rgba(0, 0, 0, .6); }
+  .flat-win img { width: 100%; height: auto; }
+  .lift-cover { position: absolute; left: 33.3cqw; top: calc(9% + 22px + 15.3cqw); width: 22.3cqw; aspect-ratio: 1; border-radius: 6px; overflow: hidden;
+    box-shadow: 0 30px 50px -14px rgba(0, 0, 0, .75), 0 0 0 1px rgba(255, 255, 255, .08);
+    transform: perspective(900px) translate3d(-6%, -4%, 40px) rotateY(16deg) rotateX(8deg) scale(1.06); transition: transform 1s var(--ease); }
+  .lift-cover svg { display: block; width: 100%; height: 100%; }
+  .card:hover .lift-cover { transform: perspective(900px) translate3d(-10%, -8%, 70px) rotateY(10deg) rotateX(5deg) scale(1.1); }
+  @media (prefers-reduced-motion: reduce) { .show *, .card:hover .show * { transition: none; } }
   .card-media .viz { position: absolute; inset: 0; }
   .card-body { display: grid; gap: 10px; padding: 22px 24px 24px; flex: 1; align-content: start; }
   .card-meta { display: flex; justify-content: space-between; gap: 12px; font: 500 .75rem/1 var(--font-m); color: var(--muted); }
@@ -354,7 +375,7 @@
     </div>
     <div class="work">
       <a class="card wide rv" href="project.html?id=gradus" style="--c:#3B8EF0">
-        <div class="card-media shot"><div class="card-win"><div class="card-bar" aria-hidden="true"><i></i><i></i><i></i><span>glimdy.github.io/Gradus</span></div><img src="assets/img/gr-dashboard-dark.webp" alt="Gradus dashboard with twelve applications and a deadline timeline" loading="lazy" width="1800" height="1125"></div></div>
+        <div class="card-media show show-gradus"><img class="map" src="assets/img/gr-map-dark.webp" alt="" loading="lazy"><div class="float-win"><div class="card-bar" aria-hidden="true"><i></i><i></i><i></i><span>glimdy.github.io/Gradus</span></div><img src="assets/img/gr-dashboard-dark.webp" alt="Gradus dashboard with twelve applications and a deadline timeline, over its map of programmes across Europe" loading="lazy" width="1800" height="1125"></div></div>
         <div class="card-body"><div class="card-meta"><b>Web app · AI assistant</b><span>2026</span></div><h3>Gradus</h3><p>The application tracker I built for my own Master's search: map, deadlines and an AI that fills in programme details from a link.</p></div>
       </a>
       <a class="card narrow rv" style="--d:1; --c:#5B8CFF" href="project.html?id=eurocontrol">
@@ -362,11 +383,11 @@
         <div class="card-body"><div class="card-meta"><b>Internship · RAG</b><span>2026</span></div><h3>EUROCONTROL</h3><p>Question answering over technical documents, with OCR and local LLMs.</p></div>
       </a>
       <a class="card narrow rv" href="project.html?id=fileforge" style="--c:#FF7A2F">
-        <div class="card-media shot"><div class="card-win"><div class="card-bar" aria-hidden="true"><i></i><i></i><i></i><span>glimdy.github.io/FileForge</span></div><img src="assets/img/ff-queue-dark.webp" alt="FileForge with five files queued for conversion, images shown as thumbnails" loading="lazy" width="1800" height="1125"></div></div>
+        <div class="card-media show show-phones"><div class="phone-shot back"><img src="assets/img/ff-phone-light.webp" alt="" loading="lazy"></div><div class="phone-shot front"><img src="assets/img/ff-phone-dark.webp" alt="FileForge on a phone with five files queued, in dark and light mode" loading="lazy" width="780" height="1688"></div></div>
         <div class="card-body"><div class="card-meta"><b>Browser tool</b><span>2026</span></div><h3>FileForge</h3><p>Converts images, documents, audio and video inside the browser tab. Nothing is ever uploaded.</p></div>
       </a>
       <a class="card wide rv" style="--d:1; --c:#A194E6" href="project.html?id=playus">
-        <div class="card-media shot"><div class="card-win"><div class="card-bar" aria-hidden="true"><i></i><i></i><i></i><span>glimdy.github.io/Playus</span></div><img src="assets/img/pu-player-dark.webp" alt="Playus playing a track with its generated cover, a resume marker on the seek bar and resume points in the playlist" loading="lazy" width="1800" height="1125"></div></div>
+        <div class="card-media show show-player"><div class="flat-win"><div class="card-bar" aria-hidden="true"><i></i><i></i><i></i><span>Playus</span></div><img src="assets/img/pu-player-dark.webp" alt="Playus playing a track with its generated cover, a resume marker on the seek bar and resume points in the playlist" loading="lazy" width="1800" height="1125"></div><div class="lift-cover" aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="100" height="100" fill="#2B3418"/><circle cx="36.8" cy="56.40" r="44" fill="none" stroke="#DDA15E" stroke-width="5"/><circle cx="36.8" cy="56.40" r="34" fill="none" stroke="#FEFAE0" stroke-width="5"/><circle cx="36.8" cy="56.40" r="24" fill="none" stroke="#DDA15E" stroke-width="5"/><circle cx="36.8" cy="56.40" r="14" fill="none" stroke="#FEFAE0" stroke-width="5"/><circle cx="36.8" cy="56.40" r="5" fill="#DDA15E"/></svg></div></div>
         <div class="card-body"><div class="card-meta"><b>Desktop and web app</b><span>2026</span></div><h3>Playus</h3><p>A music and video player for Windows and the browser that remembers where you left off in every file, down to the second.</p></div>
       </a>
     </div>
