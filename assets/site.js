@@ -73,6 +73,18 @@
       chapters.forEach((c) => c.classList.toggle("current", c === en.target));
     }), { rootMargin: "-45% 0px -45% 0px" });
     chapters.forEach((c) => co.observe(c));
+    /* The phone arrives showing its metal back, then turns round to the screen. */
+    if (!reduced) {
+      phone.style.setProperty("--spin", "-180deg");
+      const to = new IntersectionObserver(([en]) => {
+        if (!en.isIntersecting) return;
+        to.disconnect();
+        phone.classList.add("turning");
+        phone.style.setProperty("--spin", "0deg");
+        setTimeout(() => phone.classList.remove("turning"), 2300);
+      }, { threshold: 0.35 });
+      to.observe(phone);
+    }
   }
 
   /* Scroll-linked motion: phone turns through the story, the desktop shot lies back then stands up. */
