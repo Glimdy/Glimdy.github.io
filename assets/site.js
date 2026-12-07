@@ -76,7 +76,7 @@
   }
 
   /* Scroll-linked motion: phone turns through the story, the desktop shot lies back then stands up. */
-  const story = $(".story"), browser = $("#browser");
+  const story = $(".story");
   let ticking = false, px = 0, py = 0;
   function frame() {
     ticking = false;
@@ -87,11 +87,12 @@
       phone.style.setProperty("--ry", `${(-16 + p * 30 + px * 8).toFixed(2)}deg`);
       phone.style.setProperty("--rx", `${(7 - p * 4 - py * 6).toFixed(2)}deg`);
     }
-    if (browser) {
-      const r = browser.getBoundingClientRect();
+    for (const el of document.querySelectorAll("[data-tilt]")) {
+      const r = el.getBoundingClientRect();
+      if (r.top > vh || r.bottom < 0) continue;
       const p = Math.min(1, Math.max(0, (vh - r.top) / (vh * .9)));
-      browser.style.setProperty("--tilt", `${((1 - p) * 26).toFixed(2)}deg`);
-      browser.style.setProperty("--sc", (.9 + p * .1).toFixed(3));
+      el.style.setProperty("--tilt", `${((1 - p) * 26).toFixed(2)}deg`);
+      el.style.setProperty("--sc", (.9 + p * .1).toFixed(3));
     }
   }
   const request = () => { if (!ticking) { ticking = true; requestAnimationFrame(frame); } };

@@ -13,9 +13,10 @@ window.PROJECTS = [
     kind: "Full-stack web app",
     role: "Design, front end, back end, deployment",
     oneLiner: "Shared expenses for couples and small groups: who paid, who it was for, and who owes whom.",
-    live: "https://pennypair.vercel.app",
+    live: "https://pennypair-neon.vercel.app",
     stack: ["Next.js 16", "React 19", "TypeScript", "Tailwind CSS 4", "Motion", "Supabase", "PostgreSQL", "Gemini", "Web Push", "Vercel"],
     image: "assets/img/pp-desktop-light.webp",
+    gallery: [["assets/img/pp-app-dark.webp", "PennyPair overview in dark mode: 224.17 euros owed across two groups, this month's share and a spending breakdown"]],
     imageAlt: "PennyPair on desktop: a London weekend group, owed 149.64 euros, with three suggested payments and a spending breakdown",
     facts: [["Split types", "5"], ["Currencies", "ECB daily rates"], ["Sync", "Real-time"], ["Install", "PWA, no store"]],
     sections: [
@@ -27,6 +28,7 @@ window.PROJECTS = [
         "Repeating expenses: fixed ones post themselves, varying bills ask for the amount when they are due.",
         "Live sync between everyone in a group, an activity feed, push notifications and undo for every action.",
         "Insights per group and across groups, search, filters and CSV export. Light and dark modes, installable on phones.",
+        "Visitors can explore the live site with sample data, without signing in.",
       ]],
       ["How it is built", "Next.js 16 with the App Router and React 19 on the front end, styled with Tailwind CSS 4 and animated with Motion. Supabase provides Postgres, Google sign-in and real-time updates. Row-level security means the database itself only returns groups a person belongs to. Joining by invite and posting repeating expenses run as SQL functions. A daily Vercel Cron job posts due expenses and sends Web Push notifications."],
       ["Decisions that mattered", [
@@ -40,14 +42,16 @@ window.PROJECTS = [
   {
     id: "gradus",
     name: "Gradus",
-    color: "#2BB3A3",
+    color: "#3B8EF0",
     year: "2026",
     kind: "Web app with an AI assistant",
     role: "Everything, for my own Master's search",
     oneLiner: "A university application tracker I built to organise my own Master's search across countries.",
     live: "https://glimdy.github.io/Gradus/",
     stack: ["React 18", "Vite", "Firebase Auth", "Cloud Firestore", "Leaflet", "Recharts", "Claude & Gemini APIs", "Google Calendar API"],
-    visual: "gradus",
+    image: "assets/img/gr-dashboard-dark.webp",
+    imageAlt: "Gradus dashboard: twelve Master's applications in nine countries, with a timeline of every application window up to its deadline",
+    gallery: [["assets/img/gr-map-dark.webp", "Gradus map view: every programme pinned across Europe, coloured by status, with filters for degree level and status"]],
     facts: [["Views", "Map, table, dashboard"], ["AI", "Claude or Gemini"], ["Deadlines", "Google Calendar"], ["Data", "CSV in and out"]],
     sections: [
       ["Why I built it", "Applying for Master's programmes in several countries meant juggling dozens of deadlines, fees in different currencies and document lists, spread across university pages. A spreadsheet stopped being enough, so I built the tool I wanted."],
@@ -57,6 +61,7 @@ window.PROJECTS = [
         "Tuition converted into one currency at the ECB reference rate, with the original kept in the notes.",
         "Every deadline pushed to Google Calendar as an all-day event with reminders a week and a day before.",
         "A documents checklist per application, CSV import and export, and full JSON export.",
+        "A demo with a sample Master's search, so anyone can try it without creating an account.",
       ]],
       ["Getting AI output I could trust", [
         "The model is told to report only what a source states and to return null for anything it cannot confirm. A wrong deadline is worse than an empty field.",
@@ -76,7 +81,7 @@ window.PROJECTS = [
     oneLiner: "Converts images, documents, audio, video and data files inside the browser tab. Nothing is uploaded.",
     live: "https://glimdy.github.io/FileForge/",
     stack: ["JavaScript", "FFmpeg.wasm", "pdf.js", "JSZip", "Web Workers"],
-    image: "assets/img/ff-desktop-dark.webp",
+    image: "assets/img/ff-queue-dark.webp",
     imageAlt: "FileForge home page: convert files without uploading them, with a HEIC to JPG example and a drop zone",
     facts: [["Categories", "6"], ["Uploads", "None"], ["Video engine", "31 MB, once"], ["Backend", "None"]],
     sections: [
@@ -114,39 +119,18 @@ window.PROJECTS = [
     ],
   },
   {
-    id: "satisplanner",
-    name: "SatisPlanner",
-    color: "#F5A524",
-    year: "2026",
-    kind: "Planning tool for a factory game",
-    role: "Everything",
-    oneLiner: "A factory planner for the game Satisfactory: lay out machines, connect belts and see production rates update live.",
-    stack: ["React 19", "TypeScript", "React Flow", "Zustand", "Vite"],
-    visual: "satis",
-    note: "Runs locally for now; not yet published online.",
-    facts: [["Data", "Game 1.2 recipes"], ["Sharing", "Codes that fit in Discord"], ["Storage", "Local, exportable"], ["Scale", "Real in-game sizes"]],
-    sections: [
-      ["What it does", [
-        "Drag machines onto a grid drawn at real in-game size, then drag belts between ports.",
-        "Every machine shows its input against what it needs (fed, surplus or short) and belts turn red when over capacity.",
-        "Power planning: generators with real fuels and water use, and a one-click fix that adds the generators a plan is missing.",
-        "Build cost broken down into parts and raw resources, minus what is already in the player's inventory.",
-        "Plans shared as compact text codes; plans up to about 50 blocks fit in one Discord message.",
-      ]],
-      ["What it taught me", "It is a small simulation: rates flow through a graph of machines, splitters and mergers, and every change has to update the whole plan instantly. Keeping that fast and correct shaped how the state is stored."],
-    ],
-  },
-  {
     id: "playus",
     name: "Playus",
-    color: "#7FA7FF",
+    color: "#A194E6",
     year: "2026",
-    kind: "Desktop app",
+    kind: "Desktop and web app",
     role: "Everything",
-    oneLiner: "A music and video player for Windows that remembers exactly where you left off in every file.",
-    stack: ["Electron", "JavaScript", "HTML", "CSS"],
-    visual: "playus",
-    facts: [["Formats", "13 audio and video"], ["Saves", "Every few seconds"], ["Controls", "Keyboard-first"], ["Ships as", "Windows installer"]],
+    oneLiner: "A music and video player, for Windows and the browser, that remembers exactly where you left off in every file.",
+    live: "https://glimdy.github.io/Playus/",
+    stack: ["Electron", "JavaScript", "HTML", "CSS", "localStorage"],
+    image: "assets/img/pu-video-dark.webp",
+    imageAlt: "Playus playing a video from a five-item playlist, with resume points shown under the tracks already started",
+    facts: [["Formats", "13 audio and video"], ["Saves", "Every few seconds"], ["Controls", "Keyboard-first"], ["Runs on", "Windows and the web"]],
     sections: [
       ["What it does", [
         "Saves your position in every file every few seconds, on pause and on close, and resumes there next time.",
@@ -154,6 +138,7 @@ window.PROJECTS = [
         "Launching the app restores your last playlist, paused at the exact second you stopped.",
         "Light, dark or system theme, fullscreen with controls that hide, speed control and media keys.",
       ]],
+      ["The web version", "The browser version runs the same interface. A small file stands in for the desktop bridge: files come from the pickers or a drop and never leave the device, and positions are saved under a key made from each file's name, size and date, so opening the same file again resumes at the same second. Sample media, generated for the demo, lets anyone try it without their own files."],
       ["Details I cared about", "Files the built-in decoders cannot play are detected and skipped instead of failing silently, and every action has a keyboard shortcut."],
     ],
   },
@@ -161,53 +146,6 @@ window.PROJECTS = [
 
 /* Hand-drawn interface visuals for projects without screenshots. */
 window.VISUALS = {
-  gradus: `
-<div class="viz viz-gradus" aria-hidden="true">
-  <div class="vg-next">
-    <small>Next deadline</small>
-    <strong>12<span> days</span></strong>
-    <p>MSc Artificial Intelligence<br><i>Amsterdam · 15 Jan</i></p>
-    <div class="vg-docs"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div>
-    <small>Documents 4 of 6</small>
-  </div>
-  <div class="vg-list">
-    <div class="vg-months"><span>Dec</span><span>Jan</span><span>Feb</span><span>Mar</span><span>Apr</span><b style="--x:.32"></b><b style="--x:.48"></b><b style="--x:.55"></b><b style="--x:.71"></b><b class="hot" style="--x:.22"></b></div>
-    <div class="vg-row"><span><b>MSc Artificial Intelligence</b><i>Netherlands</i></span><em class="due">12 days</em></div>
-    <div class="vg-row"><span><b>MSc Data Science</b><i>Sweden</i></span><em>Submitted</em></div>
-    <div class="vg-row"><span><b>MSc Machine Learning</b><i>Germany</i></span><em>Docs 4/6</em></div>
-  </div>
-</div>`,
-  satis: `
-<div class="viz viz-satis" aria-hidden="true">
-  <svg viewBox="0 0 340 200">
-    <defs><pattern id="sp-grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0v20" fill="none" class="sp-gl"/></pattern></defs>
-    <rect width="340" height="200" fill="url(#sp-grid)"/>
-    <g class="sp-belts">
-      <path d="M78 52H118"/><path d="M190 52h20v-22h22"/><path d="M190 52h20v28h22"/><path d="M290 30h12v26h10"/><path d="M290 80h12v-24h10"/><path d="M80 142h40"/><path d="M190 142h44"/>
-    </g>
-    <g class="sp-flow"><path d="M78 52H118"/><path d="M80 142h40"/><path d="M190 142h44"/></g>
-    <g class="sp-node"><rect x="18" y="32" width="60" height="40" rx="7"/><text x="48" y="50">Miner</text><text class="r" x="48" y="62">120/min</text></g>
-    <g class="sp-node"><rect x="118" y="32" width="72" height="40" rx="7"/><text x="154" y="50">Smelter ×4</text><text class="r" x="154" y="62">120/min</text></g>
-    <g class="sp-node"><rect x="232" y="12" width="58" height="36" rx="7"/><text x="261" y="28">Constructor</text><text class="r" x="261" y="40">Plates</text></g>
-    <g class="sp-node"><rect x="232" y="62" width="58" height="36" rx="7"/><text x="261" y="78">Constructor</text><text class="r" x="261" y="90">Rods</text></g>
-    <g class="sp-node warn"><rect x="20" y="122" width="60" height="40" rx="7"/><text x="50" y="140">Miner</text><text class="r" x="50" y="152">60/min</text></g>
-    <g class="sp-node"><rect x="120" y="122" width="70" height="40" rx="7"/><text x="155" y="140">Smelter ×2</text><text class="r" x="155" y="152">Copper</text></g>
-    <g class="sp-node out"><rect x="234" y="122" width="66" height="40" rx="7"/><text x="267" y="140">Output</text><text class="r" x="267" y="152">Wire 90/min</text></g>
-  </svg>
-</div>`,
-  playus: `
-<div class="viz viz-playus" aria-hidden="true">
-  <div class="pu-screen">
-    <div class="pu-art"><span></span><span></span><span></span></div>
-    <div class="pu-bar"><i style="--p:.62"></i></div>
-    <div class="pu-ctrl"><b></b><b class="play"></b><b></b><em>24:18 / 39:02</em></div>
-  </div>
-  <div class="pu-list">
-    <div class="pu-row now"><span>Lecture 07 · Neural networks</span><i style="--p:.62"></i><em>Resume at 24:18</em></div>
-    <div class="pu-row"><span>Lecture 06 · Optimisation</span><i style="--p:1"></i><em>Played</em></div>
-    <div class="pu-row"><span>Lecture 08 · Convolutions</span><i style="--p:0"></i><em></em></div>
-  </div>
-</div>`,
   rag: `
 <div class="viz viz-rag" aria-hidden="true">
   <div class="rg-col">

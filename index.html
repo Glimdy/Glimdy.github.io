@@ -95,15 +95,6 @@
   .chapter .mini { display: none; width: min(300px, 82%); border-radius: 28px; border: 1px solid var(--line-2); margin-top: 8px; box-shadow: 0 30px 60px -30px var(--shadow); }
   @media (max-width: 899px) { .chapter .mini { display: block; } }
 
-  .browser {
-    margin-top: clamp(80px, 10vw, 140px); border-radius: var(--r); overflow: hidden; border: 1px solid var(--line-2);
-    background: var(--surface); box-shadow: 0 60px 120px -60px var(--shadow);
-    transform: perspective(1600px) rotateX(var(--tilt, 0deg)) scale(var(--sc, 1)); transform-origin: 50% 0;
-  }
-  .browser-bar { height: 40px; display: flex; align-items: center; gap: 7px; padding: 0 16px; border-bottom: 1px solid var(--line); }
-  .browser-bar i { width: 10px; height: 10px; border-radius: 50%; background: var(--line-2); }
-  .browser-bar span { margin-left: 14px; font: 500 .75rem/1 var(--font-m); color: var(--muted); }
-  .browser img { width: 100%; height: auto; }
 
   .pp-notes { display: grid; gap: 1px; margin-top: 48px; background: var(--line); border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; }
   @media (min-width: 900px) { .pp-notes { grid-template-columns: repeat(3, 1fr); } }
@@ -122,11 +113,21 @@
   }
   .card:hover { border-color: color-mix(in srgb, var(--c) 55%, var(--line)); transform: translateY(-4px); }
   .card-media { position: relative; aspect-ratio: 16 / 10; overflow: hidden; background: var(--bg-2); border-bottom: 1px solid var(--line); }
-  @media (min-width: 760px) { .card.narrow .card-media { aspect-ratio: 4 / 3.4; } }
+  @media (min-width: 760px) { .card.narrow .card-media { aspect-ratio: 7.8 / 10; } } /* same height as the wide card beside it */
   .card.full .card-media { aspect-ratio: 21 / 8; }
   @media (max-width: 759px) { .card.full .card-media { aspect-ratio: 16 / 10; } }
   .card-media > img { width: 100%; height: 100%; object-fit: cover; object-position: top left; transition: transform 1.2s var(--ease); }
   .card:hover .card-media > img { transform: scale(1.03); }
+  /* Real screenshots: a small app window on a tinted backdrop, turned slightly in 3D, straightening on hover */
+  .card-media.shot { background: color-mix(in srgb, var(--c) 13%, var(--bg-2)); perspective: 1400px; }
+  .card-win { position: absolute; left: 8%; top: 11%; width: 108%; border-radius: 10px; overflow: hidden; background: var(--surface); border: 1px solid var(--line-2);
+    box-shadow: 0 40px 70px -36px rgba(0, 0, 0, .55); transform: rotateY(-9deg) rotateX(5deg); transform-origin: 0 50%; transition: transform .9s var(--ease); }
+  .card:hover .card-win { transform: rotateY(-3deg) rotateX(2deg) translateY(-6px); }
+  .card-bar { height: 22px; display: flex; align-items: center; gap: 5px; padding: 0 10px; border-bottom: 1px solid var(--line); }
+  .card-bar i { width: 6px; height: 6px; border-radius: 50%; background: var(--line-2); }
+  .card-bar span { margin-left: 8px; font: 500 .6rem/1 var(--font-m); color: var(--muted); white-space: nowrap; }
+  .card-win img { display: block; width: 100%; height: auto; }
+  @media (prefers-reduced-motion: reduce) { .card-win, .card:hover .card-win { transition: none; } }
   .card-media .viz { position: absolute; inset: 0; }
   .card-body { display: grid; gap: 10px; padding: 22px 24px 24px; flex: 1; align-content: start; }
   .card-meta { display: flex; justify-content: space-between; gap: 12px; font: 500 .75rem/1 var(--font-m); color: var(--muted); }
@@ -275,7 +276,7 @@
       <div class="rv" style="--d:2">
         <p class="lede">Who paid, who it was for, and who owes whom, across currencies, receipts and repeating bills, synced live between everyone in the group.</p>
         <div class="pp-actions">
-          <a class="btn btn-pp" href="https://pennypair.vercel.app" target="_blank" rel="noopener">Open the live app
+          <a class="btn btn-pp" href="https://pennypair-neon.vercel.app" target="_blank" rel="noopener">Open the live app
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
           <a class="btn" href="project.html?id=pennypair">Read the case study</a>
         </div>
@@ -330,8 +331,8 @@
       </div>
     </div>
 
-    <figure class="browser" id="browser">
-      <div class="browser-bar" aria-hidden="true"><i></i><i></i><i></i><span>pennypair.vercel.app</span></div>
+    <figure class="browser lift" id="browser" data-tilt>
+      <div class="browser-bar" aria-hidden="true"><i></i><i></i><i></i><span>pennypair-neon.vercel.app</span></div>
       <img src="assets/img/pp-desktop-light.webp" alt="PennyPair on desktop: a London weekend group, owed 149.64 euros, with suggested payments and a spending breakdown by category" loading="lazy" width="1800" height="1125">
     </figure>
 
@@ -352,25 +353,21 @@
       <p class="lede rv" style="--d:1">From an AI pipeline at a European agency to tools I made for my own problems. Each one has its own page with the details.</p>
     </div>
     <div class="work">
-      <a class="card wide rv" href="project.html?id=gradus" style="--c:#2BB3A3">
-        <div class="card-media" data-visual="gradus"></div>
+      <a class="card wide rv" href="project.html?id=gradus" style="--c:#3B8EF0">
+        <div class="card-media shot"><div class="card-win"><div class="card-bar" aria-hidden="true"><i></i><i></i><i></i><span>glimdy.github.io/Gradus</span></div><img src="assets/img/gr-dashboard-dark.webp" alt="Gradus dashboard with twelve applications and a deadline timeline" loading="lazy" width="1800" height="1125"></div></div>
         <div class="card-body"><div class="card-meta"><b>Web app · AI assistant</b><span>2026</span></div><h3>Gradus</h3><p>The application tracker I built for my own Master's search: map, deadlines and an AI that fills in programme details from a link.</p></div>
       </a>
       <a class="card narrow rv" style="--d:1; --c:#5B8CFF" href="project.html?id=eurocontrol">
         <div class="card-media" data-visual="rag"></div>
         <div class="card-body"><div class="card-meta"><b>Internship · RAG</b><span>2026</span></div><h3>EUROCONTROL</h3><p>Question answering over technical documents, with OCR and local LLMs.</p></div>
       </a>
-      <a class="card rv" href="project.html?id=fileforge" style="--c:#FF7A2F">
-        <div class="card-media"><img src="assets/img/ff-desktop-dark.webp" alt="FileForge home page" loading="lazy"></div>
+      <a class="card narrow rv" href="project.html?id=fileforge" style="--c:#FF7A2F">
+        <div class="card-media shot"><div class="card-win"><div class="card-bar" aria-hidden="true"><i></i><i></i><i></i><span>glimdy.github.io/FileForge</span></div><img src="assets/img/ff-queue-dark.webp" alt="FileForge with five files queued for conversion, images shown as thumbnails" loading="lazy" width="1800" height="1125"></div></div>
         <div class="card-body"><div class="card-meta"><b>Browser tool</b><span>2026</span></div><h3>FileForge</h3><p>Converts images, documents, audio and video inside the browser tab. Nothing is ever uploaded.</p></div>
       </a>
-      <a class="card rv" style="--d:1; --c:#F5A524" href="project.html?id=satisplanner">
-        <div class="card-media" data-visual="satis"></div>
-        <div class="card-body"><div class="card-meta"><b>Planning tool · React Flow</b><span>2026</span></div><h3>SatisPlanner</h3><p>A factory planner for Satisfactory, with belts, live production rates and power planning.</p></div>
-      </a>
-      <a class="card full rv" href="project.html?id=playus" style="--c:#7FA7FF">
-        <div class="card-media" data-visual="playus"></div>
-        <div class="card-body"><div class="card-meta"><b>Desktop app · Electron</b><span>2026</span></div><h3>Playus</h3><p>A music and video player that remembers exactly where you left off in every file, down to the second.</p></div>
+      <a class="card wide rv" style="--d:1; --c:#A194E6" href="project.html?id=playus">
+        <div class="card-media shot"><div class="card-win"><div class="card-bar" aria-hidden="true"><i></i><i></i><i></i><span>glimdy.github.io/Playus</span></div><img src="assets/img/pu-video-dark.webp" alt="Playus playing a video, with resume points in the playlist" loading="lazy" width="1800" height="1125"></div></div>
+        <div class="card-body"><div class="card-meta"><b>Desktop and web app</b><span>2026</span></div><h3>Playus</h3><p>A music and video player for Windows and the browser that remembers where you left off in every file, down to the second.</p></div>
       </a>
     </div>
   </div>
@@ -384,7 +381,7 @@
     <div class="about">
       <div class="about-copy">
         <p class="rv">I studied artificial intelligence at ESAIP in France, spent a semester in Slovakia on Erasmus, and finished with an internship at EUROCONTROL, building AI on top of air traffic documentation.</p>
-        <p class="rv">What I enjoy most is the whole journey: understanding what someone actually needs, building the model or the pipeline, then the interface that makes it usable. Many of my projects started as a problem of my own. Gradus came from my Master's search and SatisPlanner from a game I play. I keep going until they're polished enough for other people to rely on.</p>
+        <p class="rv">What I enjoy most is the whole journey: understanding what someone actually needs, building the model or the pipeline, then the interface that makes it usable. Many of my projects started as a problem of my own. Gradus came from my Master's search, PennyPair from splitting costs with friends. I keep going until they're polished enough for other people to rely on.</p>
         <p class="rv">I'm now looking for a full-time role where I can do that on a team: AI and data work that ends up in front of real users.</p>
       </div>
       <div class="strengths">

@@ -41,6 +41,9 @@
   .p-media.vis { aspect-ratio: 16 / 8; background: var(--bg-2); }
   @media (max-width: 759px) { .p-media.vis { aspect-ratio: 4 / 3; } }
   .p-media img { width: 100%; height: auto; }
+  .p-shot { margin-top: clamp(48px, 7vw, 80px); }
+  .p-galleries { padding-block: 40px 8px; border-top: 1px solid var(--line); display: grid; gap: clamp(40px, 6vw, 72px); }
+  .p-galleries .p-shot { margin-top: 0; }
   .p-note { margin-top: 16px; font-size: .9rem; color: var(--muted); }
 
   .p-body { display: grid; gap: 0; margin-top: clamp(64px, 9vw, 120px); }
@@ -118,9 +121,16 @@
     document.querySelector('meta[name="description"]').content = p.oneLiner;
     page.style.setProperty("--c", p.color);
 
+    /* Real screenshots sit in a browser window labelled with the app's address. */
+    var where = p.live ? p.live.replace(/^https?:\/\//, "").replace(/\/$/, "") : p.name;
+    var frame = function (src, alt, extra) {
+      return '<figure class="browser p-shot rv' + (extra || "") + '" data-tilt><div class="browser-bar" aria-hidden="true"><i></i><i></i><i></i><span>' +
+        esc(where) + '</span></div><img src="' + src + '" alt="' + esc(alt || "") + '" width="1800" height="1125" loading="lazy"></figure>';
+    };
     var media = p.image
-      ? '<figure class="p-media rv"><img src="' + p.image + '" alt="' + esc(p.imageAlt || "") + '"></figure>'
+      ? frame(p.image, p.imageAlt)
       : '<figure class="p-media vis rv">' + ((window.VISUALS || {})[p.visual] || "") + "</figure>";
+    var gallery = (p.gallery || []).map(function (g) { return frame(g[0], g[1], " p-gallery"); }).join("");
 
     var sections = p.sections.map(function (s) {
       var body = Array.isArray(s[1])
@@ -146,6 +156,7 @@
       (p.note ? '<p class="p-note">' + esc(p.note) + "</p>" : "") +
       '<div class="p-body">' +
         sections +
+        (gallery ? '<div class="p-galleries">' + gallery + "</div>" : "") +
         '<section class="p-sec rv"><h2>Role and stack</h2><div><p style="margin-bottom:18px">' + esc(p.role) + '</p><div class="chips">' +
           p.stack.map(function (s) { return '<span class="chip">' + esc(s) + "</span>"; }).join("") + "</div></div></section>" +
       "</div>" +
