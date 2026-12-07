@@ -1,5 +1,6 @@
 /* Hero point cloud (three.js r128). A sphere of points that breathes, leans toward the
-   cursor and opens out as you scroll. Paused when off screen or in a background tab;
+   cursor and opens out as you scroll. Hover it and the points settle into the Matterhorn,
+   with the accent points tracing the Hörnli trail up to the hut. Paused when off screen or in a background tab;
    a single still frame with reduced motion. Colours follow the theme. */
 (() => {
   const canvas = document.getElementById("field");
@@ -27,34 +28,88 @@
     rnd[i] = Math.random();
     acc[i] = Math.random() < .11 ? 1 : 0;
   }
+  /* The mountain: a four-faced pyramid with the summit hooked east, two lower neighbours and
+     a rough valley floor, sampled evenly over a disc. */
+  function height(x, z) {
+    const a = .55, u0 = x * Math.cos(a) - z * Math.sin(a), v = x * Math.sin(a) + z * Math.cos(a);
+    const face = (u) => (u > 0 ? u * 1.22 : -u) + Math.abs(v) * 1.08;
+    const d0 = face(u0) / 1.15;
+    const d = face(u0 - .13 * Math.pow(Math.max(0, 1 - d0), 3)) / 1.15;
+    let h = 1.72 * Math.pow(Math.max(0, 1 - d), 1.38);
+    h = Math.max(h, .8 * Math.exp(-((x + .82) ** 2 + (z + .42) ** 2) / .1));
+    h = Math.max(h, .52 * Math.exp(-((x - .88) ** 2 + (z + .55) ** 2) / .09));
+    h = Math.max(h, .3 * Math.exp(-((x - .7) ** 2 + (z - .6) ** 2) / .12));
+    h += .045 * Math.sin(x * 7.3 + z * 3.1) * Math.sin(z * 6.7 - x * 2.3) * (1 - h / 1.9);
+    return h;
+  }
+  function slope(x, z) {
+    const e = .01, hx = (height(x + e, z) - height(x - e, z)) / (2 * e), hz = (height(x, z + e) - height(x, z - e)) / (2 * e);
+    return Math.sqrt(1 + hx * hx + hz * hz);
+  }
+  const BASE = -.72, R = 1.25;
+  const mtn = new Float32Array(N * 3), trail = new Float32Array(N), shade = new Float32Array(N);
+  const lx = -.62, ly = .55, lz = .56; // late-afternoon sun from the west
+  const accIdx = [];
+  for (let i = 0; i < N; i++) if (acc[i]) accIdx.push(i);
+  const T = Math.min(170, accIdx.length);
+  for (let i = 0, k = 0; i < N; i++) {
+    let x, z;
+    if (acc[i] && k < T) {
+      /* Switchbacks from the valley up the ridge facing the camera, ending at the hut. */
+      const s = k++ / (T - 1);
+      const along = s * .78;
+      x = .02 + Math.sin(s * Math.PI * 7) * .13 * (1 - s * .7);
+      z = 1.2 - along * 1.05;
+      trail[i] = 1;
+    } else {
+      /* Steep faces cover more surface, so they get proportionally more points. */
+      do {
+        const r = Math.sqrt(Math.random()) * R, t = Math.random() * Math.PI * 2;
+        x = Math.cos(t) * r; z = Math.sin(t) * r;
+      } while (Math.random() * 3.2 > slope(x, z));
+    }
+    mtn.set([x, BASE + height(x, z) + (trail[i] ? .025 : 0), z], i * 3);
+    const e = .01, hx = (height(x + e, z) - height(x - e, z)) / (2 * e), hz = (height(x, z + e) - height(x, z - e)) / (2 * e);
+    shade[i] = Math.max(.12, Math.pow(Math.max(0, (-hx * lx + ly - hz * lz) / Math.hypot(hx, 1, hz)), 1.8) * 1.25);
+  }
+
   const geo = new THREE.BufferGeometry();
   geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
   geo.setAttribute("aRnd", new THREE.BufferAttribute(rnd, 1));
   geo.setAttribute("aAcc", new THREE.BufferAttribute(acc, 1));
+  geo.setAttribute("aMtn", new THREE.BufferAttribute(mtn, 3));
+  geo.setAttribute("aTrail", new THREE.BufferAttribute(trail, 1));
+  geo.setAttribute("aShade", new THREE.BufferAttribute(shade, 1));
 
   const uniforms = {
-    uTime: { value: 0 }, uScroll: { value: 0 }, uPR: { value: dpr },
+    uTime: { value: 0 }, uScroll: { value: 0 }, uMorph: { value: 0 }, uPR: { value: dpr },
     uSize: { value: innerWidth < 760 ? 15 : 19 },
     uFg: { value: new THREE.Color() }, uAcc: { value: new THREE.Color() }, uOpacity: { value: 1 },
   };
   const mat = new THREE.ShaderMaterial({
     uniforms, transparent: true, depthWrite: false,
     vertexShader: `
-      attribute float aRnd; attribute float aAcc;
-      uniform float uTime, uScroll, uSize, uPR;
+      attribute float aRnd; attribute float aAcc; attribute vec3 aMtn; attribute float aTrail; attribute float aShade;
+      uniform float uTime, uScroll, uSize, uPR, uMorph;
       varying float vAcc, vAlpha;
       void main() {
         vec3 p = position;
         float n = sin(p.x * 3.1 + uTime * .55) * sin(p.y * 2.6 + uTime * .45) * sin(p.z * 3.4 + uTime * .38);
         p *= 1. + n * .13 + aRnd * .025;
+        // each point leaves at its own moment, so the sphere melts into the mountain
+        float m = smoothstep(aRnd * .45, aRnd * .45 + .55, uMorph);
+        m = m * m * (3. - 2. * m);
+        vec3 q = aMtn + vec3(0., sin(uTime * .8 + aRnd * 6.3) * .006, 0.);
+        p = mix(p, q, m);
+        float rim = (1. - smoothstep(.9, 1.25, length(aMtn.xz)) * m) * mix(1., max(aShade, aTrail), m);
         float s = uScroll;
         p *= 1. + s * (.7 + aRnd * .9);
         p.y *= 1. - s * .45;
         vec4 mv = modelViewMatrix * vec4(p, 1.);
         gl_Position = projectionMatrix * mv;
-        gl_PointSize = uSize * uPR * (.55 + aRnd * .75) / -mv.z;
-        vAcc = aAcc;
-        vAlpha = mix(1., .18, clamp((-mv.z - 4.2) / 2.0, 0., 1.)) * (1. - s * .75);
+        gl_PointSize = uSize * uPR * (.55 + aRnd * .75) / -mv.z * mix(1., .45 + .7 * max(aShade, aTrail), m);
+        vAcc = aAcc * mix(1., aTrail, m);
+        vAlpha = mix(1., .18, clamp((-mv.z - 4.2) / 2.0, 0., 1.)) * (1. - s * .75) * rim;
       }`,
     fragmentShader: `
       uniform vec3 uFg, uAcc; uniform float uOpacity;
@@ -104,8 +159,40 @@
 
   /* Pointer and scroll, eased. */
   let tx = 0, ty = 0, cx = 0, cy = 0;
-  addEventListener("pointermove", (e) => { tx = (e.clientX / innerWidth - .5); ty = (e.clientY / innerHeight - .5); }, { passive: true });
   const hero = canvas.parentElement;
+  const label = document.getElementById("peakLabel");
+
+  /* Is the pointer over the cloud? Project its centre and radius to the screen; a little
+     extra room once it is a mountain, so the edge does not flicker. */
+  let want = 0;
+  const v3 = new THREE.Vector3();
+  function over(x, y) {
+    const b = canvas.getBoundingClientRect();
+    v3.set(0, 0, 0); group.localToWorld(v3); v3.project(camera);
+    const sx = b.left + (v3.x + 1) / 2 * b.width, sy = b.top + (1 - v3.y) / 2 * b.height;
+    const px = group.scale.x * 1.05 / (Math.tan(camera.fov * Math.PI / 360) * camera.position.z) * b.height / 2;
+    return Math.hypot(x - sx, y - sy) < px * (want ? 1.45 : 1.1);
+  }
+  function setWant(w) {
+    if (w === want) return;
+    want = w;
+    if (label) {
+      /* Sit the label just under the foot of the mountain. */
+      const b = canvas.getBoundingClientRect();
+      v3.set(0, BASE - .62, 0); group.localToWorld(v3); v3.project(camera);
+      label.style.left = `${(v3.x + 1) / 2 * b.width}px`;
+      label.style.top = `${(1 - v3.y) / 2 * b.height}px`;
+      label.classList.toggle("on", !!w);
+    }
+    if (!running) { uniforms.uMorph.value = w; draw(); }
+  }
+  addEventListener("pointermove", (e) => {
+    tx = (e.clientX / innerWidth - .5); ty = (e.clientY / innerHeight - .5);
+    if (e.pointerType === "mouse") setWant(over(e.clientX, e.clientY) ? 1 : 0);
+  }, { passive: true });
+  document.addEventListener("pointerleave", () => setWant(0));
+  /* Touch has no hover: a tap on the cloud toggles it. */
+  addEventListener("pointerdown", (e) => { if (e.pointerType !== "mouse" && over(e.clientX, e.clientY)) setWant(want ? 0 : 1); }, { passive: true });
 
   const t0 = performance.now();
   function draw(now = performance.now()) {
@@ -114,9 +201,12 @@
     const h = hero.offsetHeight || innerHeight;
     uniforms.uScroll.value += (Math.min(1, Math.max(0, scrollY / h)) - uniforms.uScroll.value) * .12;
     cx += (tx - cx) * .05; cy += (ty - cy) * .05;
+    const m = uniforms.uMorph.value += (want - uniforms.uMorph.value) * .022;
     group.rotation.y = t * .06 + cx * .6;
-    group.rotation.x = .25 + cy * .35;
+    group.rotation.x = .25 - m * .1 + cy * .35;
     ring.rotation.z = .35 + t * .03;
+    ringMat.opacity = .28 * (1 - Math.min(1, m * 1.6));
+    ring.visible = m < .99;
     renderer.render(scene, camera);
   }
 
